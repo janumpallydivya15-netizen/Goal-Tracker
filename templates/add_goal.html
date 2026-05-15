@@ -1,0 +1,84 @@
+{% extends "layout.html" %}
+{% block title %}Add Goal - Goal Tracker{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center animate-up" style="animation-delay:0.1s;">
+    <div class="col-lg-8">
+        <div class="card shadow-sm border-0">
+            <div class="card-header bg-primary text-white">
+                <h5 class="mb-0">Create a New Goal</h5>
+            </div>
+            <div class="card-body">
+                <form method="POST" action="/add_goal" novalidate>
+                    <div class="mb-3">
+                        <label class="form-label">Title</label>
+                        <input type="text" class="form-control" name="title" id="goalTitle" placeholder="Your goal title" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label d-flex justify-content-between align-items-center">
+                            <span>Description</span>
+                            <button type="button" class="btn btn-sm btn-outline-primary py-0" onclick="generateAISuggestion()">
+                                <i class="fas fa-magic me-1"></i> AI Suggest
+                            </button>
+                        </label>
+                        <textarea class="form-control" name="description" id="goalDescription" rows="3" placeholder="Describe your goal..."></textarea>
+                    </div>
+                    <div class="row g-3 mb-3">
+                        <div class="col-md-4">
+                            <label class="form-label">Deadline</label>
+                            <input type="date" class="form-control" name="deadline" required>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Priority</label>
+                            <select class="form-select" name="priority">
+                                <option value="High">High</option>
+                                <option value="Medium" selected>Medium</option>
+                                <option value="Low">Low</option>
+                            </select>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Category</label>
+                            <input type="text" class="form-control" name="category" placeholder="e.g., Work, Health" required>
+                        </div>
+                    </div>
+                    <button type="submit" class="btn btn-success w-100">Save Goal <i class="fas fa-save ms-2"></i></button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+function generateAISuggestion() {
+    const title = document.getElementById('goalTitle').value;
+    const descField = document.getElementById('goalDescription');
+    
+    if (!title) {
+        alert("Please enter a title first so the AI can suggest a relevant description.");
+        return;
+    }
+    
+    const originalPlaceholder = descField.placeholder;
+    descField.placeholder = "AI is thinking...";
+    
+    fetch('/ai_suggest_goal', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ title: title })
+    })
+    .then(res => res.json())
+    .then(data => {
+        descField.placeholder = originalPlaceholder;
+        if(descField.value) {
+            descField.value += "\n\nAI Suggestion: " + data.suggestion;
+        } else {
+            descField.value = data.suggestion;
+        }
+    })
+    .catch(err => {
+        console.error(err);
+        descField.placeholder = originalPlaceholder;
+    });
+}
+</script>
+{% endblock %}

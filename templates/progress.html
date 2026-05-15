@@ -1,0 +1,48 @@
+{% extends "layout.html" %}
+{% block title %}Progress Tracker - Goal Tracker{% endblock %}
+
+{% block content %}
+<div class="d-sm-flex align-items-center justify-content-between mb-4 animate-up">
+    <h1 class="h3 mb-0 fw-bold">Progress Tracker</h1>
+    <p class="mb-0 text-muted">Update your goal progress daily.</p>
+</div>
+
+<div class="row row-cols-1 row-cols-md-2 g-4 animate-up" style="animation-delay:0.1s;">
+    {% for goal in goals %}
+    <div class="col">
+        <div class="card h-100 shadow-sm border-0">
+            <div class="card-body">
+                <h5 class="card-title fw-bold">{{ goal.title }}</h5>
+                <p class="card-text text-muted small">{{ goal.description or '' }}</p>
+                <div class="mb-2">
+                    <div class="d-flex justify-content-between"><span>Progress</span><span>{{ goal.progress }}%</span></div>
+                    <div class="progress" style="height:8px;">
+                        <div class="progress-bar {% if goal.progress == 100 %}bg-success{% else %}bg-primary{% endif %}" data-progress="{{ goal.progress }}"></div>
+                    </div>
+                </div>
+                <form method="POST" action="/update_progress/{{ goal.id }}" class="mt-3">
+                    <div class="input-group mb-2">
+                        <input type="number" name="progress" class="form-control" min="0" max="100" placeholder="New progress %" required>
+                        <input type="text" name="update_text" class="form-control" placeholder="Update note" required>
+                        <button class="btn btn-primary px-4" type="submit"><i class="fas fa-save me-1"></i> Save Update</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+    {% else %}
+    <div class="col-12 text-center py-5">
+        <p class="text-muted">No goals to track yet.</p>
+        <a href="/add_goal" class="btn btn-primary">Add a Goal</a>
+    </div>
+    {% endfor %}
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.querySelectorAll('.progress-bar[data-progress]').forEach(function(bar) {
+    bar.style.width = bar.dataset.progress + '%';
+});
+</script>
+{% endblock %}

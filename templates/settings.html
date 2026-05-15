@@ -1,0 +1,28 @@
+{% extends "layout.html" %}
+{% block title %}Settings - Goal Tracker{% endblock %}
+
+{% block content %}
+<div class="d-sm-flex align-items-center justify-content-between mb-4 animate-up">
+    <h1 class="h3 mb-0 fw-bold">Settings</h1>
+</div>
+<div class="row">
+
+    <div class="col-md-6 mb-4">
+        <div class="card shadow-sm border-0">
+            <div class="card-header bg-white">
+                <h6 class="m-0 font-weight-bold text-primary">Notifications</h6>
+            </div>
+            <div class="card-body">
+                <div class="form-check form-switch mb-2">
+                    <input class="form-check-input" type="checkbox" id="emailNotif" checked>
+                    <label class="form-check-label" for="emailNotif">Email Alerts</label>
+                </div>
+                <div class="form-check form-switch">
+                    <input class="form-check-input" type="checkbox" id="pushNotif" checked>
+                    <label class="form-check-label" for="pushNotif">Push Notifications</label>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

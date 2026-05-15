@@ -1,0 +1,120 @@
+{% extends "layout.html" %}
+{% block title %}Analytics - Goal Tracker{% endblock %}
+
+{% block content %}
+<div class="d-sm-flex align-items-center justify-content-between mb-4 animate-up">
+    <h1 class="h3 mb-0 fw-bold">Performance Analytics</h1>
+    <button class="btn btn-sm btn-outline-primary shadow-sm rounded-pill"><i class="fas fa-download fa-sm me-1"></i> Generate Report</button>
+</div>
+
+<div class="row animate-up" style="animation-delay: 0.1s;">
+    <!-- Goals by Category (Pie Chart) -->
+    <div class="col-lg-6 mb-4">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-header bg-white border-0 py-3">
+                <h6 class="m-0 font-weight-bold text-primary">Goals by Category</h6>
+            </div>
+            <div class="card-body d-flex justify-content-center">
+                <div style="width: 300px; height: 300px;">
+                    <canvas id="categoryChart"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Weekly Productivity (Bar Chart) -->
+    <div class="col-lg-6 mb-4">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-header bg-white border-0 py-3">
+                <h6 class="m-0 font-weight-bold text-primary">Weekly Completion Rate</h6>
+            </div>
+            <div class="card-body">
+                <div style="height: 300px; width: 100%;">
+                    <canvas id="weeklyChart"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row animate-up" style="animation-delay: 0.2s;">
+    <div class="col-12">
+        <div class="card border-0 shadow-sm">
+            <div class="card-header bg-white border-0 py-3">
+                <h6 class="m-0 font-weight-bold text-primary">Consistency Heatmap</h6>
+            </div>
+            <div class="card-body text-center py-5">
+                <div class="d-flex justify-content-center align-items-center opacity-50">
+                    <i class="fas fa-th fa-2x me-3"></i>
+                    <span class="fst-italic">Heatmap data will populate as you track daily progress...</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<div id="chart-data" data-labels="{{ labels | tojson | forceescape }}" data-values="{{ data | tojson | forceescape }}" style="display: none;"></div>
+<script>
+    document.addEventListener("DOMContentLoaded", function() {
+        const chartDataEl = document.getElementById('chart-data');
+        let chartLabels = [];
+        let chartValues = [];
+        if (chartDataEl) {
+            try {
+                chartLabels = JSON.parse(chartDataEl.getAttribute('data-labels') || '[]');
+                chartValues = JSON.parse(chartDataEl.getAttribute('data-values') || '[]');
+            } catch (e) {
+                console.error("Error parsing chart data", e);
+            }
+        }
+
+        const catCtx = document.getElementById('categoryChart');
+        if(catCtx) {
+            new Chart(catCtx, {
+                type: 'doughnut',
+                data: {
+                    labels: chartLabels,
+                    datasets: [{
+                        data: chartValues,
+                        backgroundColor: ['#4e73df', '#1cc88a', '#36b9cc', '#f6c23e', '#e74a3b'],
+                        borderWidth: 0,
+                        hoverOffset: 4
+                    }]
+                },
+                options: {
+                    maintainAspectRatio: false,
+                    cutout: '70%',
+                    plugins: {
+                        legend: { position: 'bottom' }
+                    }
+                }
+            });
+        }
+
+        const weekCtx = document.getElementById('weeklyChart');
+        if(weekCtx) {
+            new Chart(weekCtx, {
+                type: 'bar',
+                data: {
+                    labels: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
+                    datasets: [{
+                        label: 'Tasks Completed',
+                        data: [2, 3, 1, 5, 2, 4, 3],
+                        backgroundColor: 'rgba(78, 115, 223, 0.8)',
+                        borderRadius: 4
+                    }]
+                },
+                options: {
+                    maintainAspectRatio: false,
+                    scales: {
+                        y: { beginAtZero: true, grid: { color: 'rgba(0,0,0,0.05)' } },
+                        x: { grid: { display: false } }
+                    }
+                }
+            });
+        }
+    });
+</script>
+{% endblock %}

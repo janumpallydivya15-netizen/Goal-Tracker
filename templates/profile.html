@@ -1,0 +1,43 @@
+{% extends "layout.html" %}
+{% block title %}Profile - Goal Tracker{% endblock %}
+
+{% block content %}
+<div class="d-sm-flex align-items-center justify-content-between mb-4 animate-up">
+    <h1 class="h3 mb-0 fw-bold">User Profile</h1>
+</div>
+<div class="row">
+    <div class="col-md-4">
+        <div class="card shadow-sm border-0">
+            <div class="card-body text-center">
+                <img src="https://via.placeholder.com/100" class="rounded-circle mb-3" alt="Avatar">
+                <h5 class="card-title">{{ user.username }}</h5>
+                <p class="text-muted">{{ user.email }}</p>
+                <a href="/settings" class="btn btn-outline-primary btn-sm mt-2">Edit Profile</a>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-8">
+        <div class="card shadow-sm border-0">
+            <div class="card-header bg-white">
+                <h6 class="m-0 font-weight-bold text-primary">Goal History</h6>
+            </div>
+            <div class="card-body">
+                {% if user.goals %}
+                <ul class="list-group list-group-flush">
+                    {% for goal in user.goals %}
+                    <li class="list-group-item d-flex justify-content-between align-items-center">
+                        <div>
+                            <strong>{{ goal.title }}</strong> <small class="text-muted">({{ goal.status }})</small>
+                        </div>
+                        <span class="badge bg-primary rounded-pill">{{ goal.progress }}%</span>
+                    </li>
+                    {% endfor %}
+                </ul>
+                {% else %}
+                <p class="text-muted">No goals created yet.</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

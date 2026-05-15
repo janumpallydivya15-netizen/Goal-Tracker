@@ -1,0 +1,45 @@
+{% extends "layout.html" %}
+{% block title %}Motivation - Goal Tracker{% endblock %}
+
+{% block content %}
+<div class="d-sm-flex align-items-center justify-content-between mb-4 animate-up">
+    <h1 class="h3 mb-0 fw-bold">Motivation Hub</h1>
+    <button id="generateBtn" class="btn btn-primary" onclick="generateMotivation()"><i class="fas fa-magic me-2"></i>Generate Motivation</button>
+</div>
+<div id="motivationCard" class="mt-4"></div>
+
+<script>
+function generateMotivation() {
+    const btn = document.getElementById('generateBtn');
+    const originalText = btn.innerHTML;
+    btn.innerHTML = '<i class="fas fa-spinner fa-spin me-2"></i>Generating...';
+    btn.disabled = true;
+
+    fetch('/generate_motivation', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' }
+    })
+    .then(res => res.json())
+    .then(data => {
+        btn.innerHTML = originalText;
+        btn.disabled = false;
+        
+        const card = document.getElementById('motivationCard');
+        card.innerHTML = `
+            <div class="card border-0 shadow-sm animate-up">
+                <div class="card-body p-5 text-center">
+                    <i class="fas fa-quote-left text-primary mb-3" style="font-size: 2rem; opacity: 0.5;"></i>
+                    <h3 class="fw-bold mb-0" style="line-height: 1.5;">"${data.message}"</h3>
+                </div>
+            </div>
+        `;
+    })
+    .catch(err => {
+        console.error(err);
+        btn.innerHTML = originalText;
+        btn.disabled = false;
+        alert("Failed to generate motivation. Please try again.");
+    });
+}
+</script>
+{% endblock %}
